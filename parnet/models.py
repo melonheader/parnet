@@ -66,7 +66,10 @@ class RBPNet(nn.Module):
         """
         x = self.stem(sequence)
         x = self.body(x)
-        x = self.projection(x)
+        # Backward compatibility with older checkpoints that do not have this layer.
+        projection = getattr(self, 'projection', None)
+        if projection is not None:
+            x = projection(x)
 
         x = self.head(x)
 
