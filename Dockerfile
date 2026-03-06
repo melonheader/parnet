@@ -1,9 +1,8 @@
-FROM continuumio/miniconda3:latest
+FROM python:3.12-slim
 
 COPY . /package
 WORKDIR /package
 
-# install conda env
-RUN conda env create -f environment.yml
+RUN pip install --no-cache-dir uv && uv sync --frozen
 
-ENTRYPOINT ["conda", "run", "--no-capture-output", "-n", "parnet", "parnet"]
+ENTRYPOINT ["uv", "run", "parnet"]

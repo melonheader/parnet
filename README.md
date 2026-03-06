@@ -7,41 +7,41 @@ PanRBPNet - or `parnet` - is a multi-task extension of our previous [RBPNet](htt
 
 ## Installation
 
+### Using uv (recommended)
+
+```
+uv sync
+```
+
+Run CLI commands from the managed environment:
+
+```
+uv run parnet --help
+```
+
+Use a locked, reproducible environment:
+
+```
+uv lock
+uv sync --frozen
+```
+
 ### Using Pip
 
 ```
 pip install parnet
 ```
 
-or 
-
-```
-pip install git+https://github.com/github.com/mhorlacher/parnet.git@SOME_BRANCH
-```
-
-to install from a specific branch (e.g. the latest development version of package version). 
-
-### Using Conda
-
-```
-git clone https://github.com/github.com/mhorlacher/parnet
-cd parnet
-make env
-conda activate parnet
-```
-
 ### Using Docker
 
-First, pull the docker image. 
 ```
-docker pull 
+docker build -t parnet .
 ```
 
-Then, run commands as shown below. 
 ```
-docker run parnet --help 
+docker run --rm parnet --help
 ```
-To provide input files and capture output file, mount host files and/or directories using `--mount` (see the Docker [docs](https://docs.docker.com/engine/storage/bind-mounts/)). 
+To provide input files and capture output file, mount host files and/or directories using `--mount` (see the Docker [docs](https://docs.docker.com/engine/storage/bind-mounts/)).
 
 
 ## Dataset

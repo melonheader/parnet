@@ -1,19 +1,17 @@
-.ONESHELL: # runs all commands in the same shell (rather than spawning a new shell for each command)
-CONDA_ACTIVATE = source $$(conda info --base)/etc/profile.d/conda.sh ; conda activate ; conda activate
-.DEFAULT_GOAL := NONE
-.PHONY: NONE env env_lock
+.DEFAULT_GOAL := help
+.PHONY: help env env_lock test
 
 
-# --- Globals
-ENV_NAME = parnet # TODO: Change!
+help:
+	@echo "make env       # create/update .venv with uv"
+	@echo "make env_lock  # regenerate uv.lock"
+	@echo "make test      # run tests in uv environment"
 
+env:
+	uv sync
 
-# --- Commands
+env_lock:
+	uv lock
 
-# create/update the environment
-env: 
-	mamba env update -f environment.yml -n $(ENV_NAME)
-
-# lock / export the current environment to a yaml file
-env_lock: 
-	mamba env export --from-history --no-builds -n $(ENV_NAME) -f environment.lock.yml
+test:
+	uv run -m pytest -q

@@ -1,64 +1,71 @@
-# --- build
 [build-system]
-requires = ["setuptools", "setuptools-scm"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
-# --- setuptools
 [tool.setuptools]
-py-modules = ["parnet"]
+packages = { find = { include = ["parnet*"] } }
 
-# --- project
 [project]
-version = "0.0.1"
-
 name = "parnet"
+version = "0.1.1"
 authors = [
     { name = "Marc Horlacher", email = "marc.horlacher@gmail.com" },
 ]
-description = "A description of the project."
+description = "RBP-binding-informed RNA foundation model."
 
 readme = "README.md"
-requires-python = ">=3.8"
-# keywords = ["one", "two"]
+requires-python = ">=3.10,<3.13"
 license = { file = "LICENSE" }
 
-# Help categorize the project and make it easier for users and tools (such as PyPI and 
-# package managers) to discover, filter, and understand the project's purpose, audience, 
-# and compatibility.
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
 
 dependencies = [
-    'click',
-    'mkdocs',
-    'mkdocstrings[python]',
-    'mkdocs-material',
-    'gin_config>=0.5.0',
-    'lightning>=2.1.2',
-    'biopython==1.83',
-    'click>=8.1.7',
-    'tensorflow>=2.6.0',
-    'tensorflow-datasets==4.9.3',
-    'torch',
-    'pandas',
-    'lightning',
-    'datasets',
+    "biopython==1.83",
+    "captum",
+    "click>=8.1.7",
+    "datasets",
+    "gin_config>=0.5.0",
+    "lightning>=2.1.2",
+    "numpy",
+    "pandas",
+    "torch",
+    "torchmetrics",
+    "tqdm",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+docs = [
+    "mkdocs",
+    "mkdocs-material",
+    "mkdocstrings[python]",
+]
+test = [
+    "pytest",
+    "tensorflow>=2.6.0",
+    "tensorflow-probability",
+]
+bioio = [
+    "pyBigWig",
+    "pysam",
+]
+hf = [
+    "transformers",
+]
 
 [project.scripts]
 parnet = "parnet.__main__:main"
 
-
-# --- ruff
 [tool.ruff]
 line-length = 120
 indent-width = 4
