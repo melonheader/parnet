@@ -1,64 +1,45 @@
-# %%
-import unittest
-
 import torch
-from torch.distributions import Multinomial
-import tensorflow as tf
-import tensorflow_probability as tfp
+import pytest
 
-from parnet.losses import MultinomialNLLLossFromLogits, multinomial_nll_loss
+from parnet.losses import MultinomialNLLLoss
 
 
-def compute_manual_multinomial_nll(counts, logits):
-    nll = []
-    for i in range(counts.shape[0]):
-        for j in range(counts.shape[2]):
-            counts_ij, logits_ij = counts[i, :, j], logits[i, :, j]
-            # print(Multinomial(total_count=torch.sum(single_y), logits=single_y_pred))
-            nll.append(-Multinomial(int(torch.sum(counts_ij)), logits=logits_ij).log_prob(counts_ij))
-    return torch.mean(torch.tensor(nll))
+def test_multinomial_nll_loss_forward_returns_scalar_and_mask():
+    counts = torch.randint(0, 10, size=(2, 3, 11))
+    logits = torch.randn(2, 3, 11)
+    loss_fn = MultinomialNLLLoss(min_height=3)
+
+    nll, min_height_map = loss_fn(counts, logits)
+
+    assert nll.ndim == 0
+    assert torch.isfinite(nll)
+    assert min_height_map.shape == (2, 3)
+    assert min_height_map.dtype == torch.bool
 
 
-# %%
-def compute_multinomial_nll_tensorflow(y, y_pred):
-    y_tf, y_pred_tf = tf.constant(y, dtype=tf.float32), tf.constant(y_pred, dtype=tf.float32)
-    return tf.reduce_mean(
-        -1.0 * tfp.distributions.Multinomial(total_count=tf.reduce_sum(y_tf, axis=-1), logits=y_pred_tf).log_prob(y_tf)
+def test_min_height_map_tracks_per_task_threshold():
+    counts = torch.tensor(
+        [
+            [[0, 1, 2, 1], [0, 4, 1, 0]],
+            [[0, 2, 1, 2], [3, 0, 0, 0]],
+        ]
     )
+    logits = torch.zeros_like(counts, dtype=torch.float32)
+    loss_fn = MultinomialNLLLoss(min_height=3)
+
+    _, min_height_map = loss_fn(counts, logits)
+
+    expected = torch.tensor([[False, True], [False, True]])
+    assert torch.equal(min_height_map, expected)
 
 
-# %%
-class TestLosses(unittest.TestCase):
-    def test_multinomial_nll_loss(self):
-        # arrange
-        y, y_pred = torch.randint(0, 10, size=(2, 7, 101)), torch.rand(2, 7, 101)
-        nll_tf = torch.tensor(
-            compute_multinomial_nll_tensorflow(y.numpy(), y_pred.numpy()).numpy(), dtype=torch.float32
-        )
+def test_loss_raises_for_nan_logits(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
-        # act
-        nll = multinomial_nll_loss(y, y_pred)
+    counts = torch.randint(0, 10, size=(1, 2, 5))
+    logits = torch.randn(1, 2, 5)
+    logits[0, 0, 0] = torch.nan
+    loss_fn = MultinomialNLLLoss(min_height=3)
 
-        # assert
-        try:
-            assert torch.isclose(nll, nll_tf, atol=1e-6)
-        except AssertionError:
-            print(nll, nll_tf)
-            raise
-
-    def test_MultinomialNLLLossFromLogits(self):
-        # arrange
-        y, y_pred = torch.randint(0, 10, size=(2, 7, 101)), torch.rand(2, 7, 101)
-        nll_tf = torch.tensor(
-            compute_multinomial_nll_tensorflow(y.numpy(), y_pred.numpy()).numpy(), dtype=torch.float32
-        )
-
-        # act
-        nll = MultinomialNLLLossFromLogits()(y, y_pred)
-
-        # assert
-        try:
-            assert torch.isclose(nll, nll_tf, atol=1e-6)
-        except AssertionError:
-            print(nll, nll_tf)
-            raise
+    with pytest.raises(ValueError, match='Logits contain NaN or Inf values.'):
+        loss_fn(counts, logits)

@@ -15,7 +15,7 @@ description = "RBP-binding-informed RNA foundation model."
 
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
 
 classifiers = [
     "Programming Language :: Python",
@@ -52,8 +52,7 @@ docs = [
 ]
 test = [
     "pytest",
-    "tensorflow>=2.6.0",
-    "tensorflow-probability",
+    "pytest-cov",
 ]
 bioio = [
     "pyBigWig",

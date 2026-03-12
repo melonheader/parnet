@@ -1,2 +1,2 @@
 mkdocs: false
-docker: true
+docker: false
